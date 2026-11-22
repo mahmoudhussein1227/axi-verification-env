@@ -4,6 +4,11 @@
     `uvm_analysis_imp_decl(_in_beat_size_sw)
     `uvm_analysis_imp_decl(_tr_len_sw)
 
+    /*
+     * W sequencer receives AW burst length and beat-size metadata through
+     * analysis inputs and queues them for W sequences. Those sequences send
+     * data-beat items to the W driver through the standard UVM item channel.
+     */
     class mh_axi_sequencer_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_sequencer_base#(.ITEM_DRV(mh_axi_item_drv_w));
         uvm_analysis_imp_in_beat_size_sw#(logic[2:0], mh_axi_sequencer_w#(DATA_WIDTH)) port_in_beat_size;
         uvm_tlm_fifo#(logic[2:0]) beat_size_q;

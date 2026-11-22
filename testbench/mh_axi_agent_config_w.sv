@@ -1,13 +1,19 @@
 `ifndef MH_AXI_AGENT_CONFIG_W_SV
     `define MH_AXI_AGENT_CONFIG_W_SV
 
+    /*
+     * W config carries the data-channel virtual interface to the driver and
+     * monitor. The agent supplies it during connect_phase, then
+     * start_of_simulation_phase checks that the interface is non-null.
+     */
     class mh_axi_agent_config_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_agent_config;
         // vif handle 
         typedef virtual mh_axi_w_intf #(
             .DATA_WIDTH(DATA_WIDTH)
         ) w_vif_t;
-
+        // vif handel
         local w_vif_t vif;
+
 
         `uvm_component_param_utils(mh_axi_agent_config_w#(DATA_WIDTH))
         function new(string name = "" , uvm_component parent);

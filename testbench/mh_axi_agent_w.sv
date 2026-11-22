@@ -1,6 +1,11 @@
 `ifndef MH_AXI_AGENT_W_SV
     `define MH_AXI_AGENT_W_SV
 
+    /*
+     * The W agent assembles the write-data channel components. Its driver
+     * presents data, strobes, and WLAST; its monitor observes accepted beats.
+     * connect_phase gets the W virtual interface and shares it via config.
+     */
     class mh_axi_agent_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_agent#(.ITEM_DRV(mh_axi_item_drv_w) , .ITEM_MON(mh_axi_item_mon_w));
         typedef virtual mh_axi_w_intf #(
             .DATA_WIDTH(DATA_WIDTH)

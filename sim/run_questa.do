@@ -5,7 +5,7 @@
 #=============================================================================
 
 # ---------- Quit any previous simulation ----------
-quit -sim
+catch {quit -sim}
 
 # ---------- Directory Variables ----------
 set PROJECT_DIR [file normalize [pwd]]
@@ -82,11 +82,20 @@ vlog -work work -sv +cover \
     "+incdir+[file join $UVM_HOME src]" \
     [file join $TB_DIR testbench.sv]
 
-# ---------- Simulate AXI UVM test ----------
+# ---------- Select and simulate AXI UVM test ----------
+# Set TEST_NAME before running this script to select another test.
+if {![info exists TEST_NAME]} {
+    set TEST_NAME mh_axi_test_aw_err
+}
+if {![info exists SIM_SEED]} {
+    set SIM_SEED 672603122
+}
+puts "INFO: Running $TEST_NAME"
 vsim -coverage -voptargs="+acc" work.testbench \
-    -sv_seed random \
-    +UVM_TESTNAME=mh_axi_test_base \
+    -sv_seed $SIM_SEED \
+    +UVM_TESTNAME=$TEST_NAME \
     +UVM_VERBOSITY=UVM_MEDIUM \
+    +UVM_MAX_QUIT_COUNT=1 \
     -L work \
     -L mtiUvm
 
@@ -99,11 +108,18 @@ add wave -group B -r sim:/testbench/b_if/*
 add wave -group AR -r sim:/testbench/ar_if/*
 add wave -group R -r sim:/testbench/r_if/*
 
-# ---------- Run simulation ----------
+# ---------- Run simulation and save functional coverage ----------
 run -all
-
-# ---------- Save and display functional coverage ----------
-coverage save [file join $SIM_DIR coverage.ucdb]
-coverage report -cvg -details \
-    -output [file join $SIM_DIR coverage_report.txt]
-vsim -viewcov [file join $SIM_DIR coverage.ucdb]
+if {$TEST_NAME eq "mh_axi_test_ar_err"} {
+    set COVERAGE_FILE [file join $SIM_DIR coverage.ucdb]
+    set REPORT_FILE [file join $SIM_DIR coverage_report.txt]
+} elseif {$TEST_NAME eq "mh_axi_test_aw_err"} {
+    set COVERAGE_FILE [file join $SIM_DIR coverage_aw_err.ucdb]
+    set REPORT_FILE [file join $SIM_DIR coverage_aw_err_report.txt]
+} else {
+    set COVERAGE_FILE [file join $SIM_DIR coverage_rd_data.ucdb]
+    set REPORT_FILE [file join $SIM_DIR coverage_rd_data_report.txt]
+}
+coverage save $COVERAGE_FILE
+coverage report -cvg -details -output $REPORT_FILE
+vsim -viewcov $COVERAGE_FILE

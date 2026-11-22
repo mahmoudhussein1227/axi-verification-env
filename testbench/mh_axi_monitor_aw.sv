@@ -1,6 +1,12 @@
 `ifndef MH_AXI_MONITOR_AW
     `define MH_AXI_MONITOR_AW
 
+    /*
+     * AW monitor captures a write-address item on AWVALID/AWREADY, then
+     * publishes the item, burst length, and beat size. Analysis connections
+     * pass this metadata to the model and W-side components that need to
+     * interpret the subsequent write-data beats.
+     */
     class mh_axi_monitor_aw#(int unsigned ADDR_WIDTH = 32 , int unsigned ID_WIDTH = 4) extends mh_axi_monitor#(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH));
          typedef virtual mh_axi_aw_intf #(
             .ADDR_WIDTH(ADDR_WIDTH),

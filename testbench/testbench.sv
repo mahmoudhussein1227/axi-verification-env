@@ -11,6 +11,11 @@
   `define MH_AXI_DATA_WIDTH 32
 `endif
 
+/*
+ * Simulation top: define common bus dimensions, instantiate one interface per
+ * AXI channel, connect them to the memory-slave DUT, and publish virtual
+ * interfaces/resources for UVM components before run_test starts.
+ */
 `include "mh_axi_test_pkg.sv"
 module testbench;
   
@@ -77,10 +82,12 @@ module testbench;
   assign ar_if.aresetn = aw_if.aresetn;
   assign r_if.aresetn  = aw_if.aresetn;
 
+  // A single shared clock and reset keep all five channel interfaces synchronous.
   always #5 aclk = ~aclk;
 
   initial begin
     aresetn = 1'b0;
+    r_if.rready = 1'b1;
     repeat (2) @(posedge aclk);
     @(negedge aclk);
     aresetn = 1'b1;
@@ -130,6 +137,8 @@ module testbench;
     .rready(r_if.rready)
   );
 
+  // Resource-database entries are consumed by agents, coverage, and the model
+  // to locate their channel pins and use matching memory dimensions.
   initial begin
     uvm_resource_db#(aw_vif_t)::set("ANY::*", "vif", aw_if);
     uvm_resource_db#(w_vif_t)::set("ANY::*", "vif", w_if);
@@ -138,6 +147,7 @@ module testbench;
     uvm_resource_db#(r_vif_t)::set("ANY::*", "vif", r_if);
 
     uvm_resource_db#(int unsigned)::set("ANY::*", "mem_depth", MEM_DEPTH);
+    uvm_resource_db#(int unsigned)::set("ANY::*", "mem_width", DATA_WIDTH);
     run_test();
   end
 endmodule

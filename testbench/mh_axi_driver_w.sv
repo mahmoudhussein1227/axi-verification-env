@@ -1,6 +1,11 @@
 `ifndef MH_AXI_DRIVER_W_SV
     `define MH_AXI_DRIVER_W_SV
 
+    /*
+     * W driver packs item bytes into WDATA and drives WSTRB/WLAST with
+     * WVALID. It keeps the beat stable until a WVALID/WREADY clock-edge
+     * handshake, then clears the bus fields and applies the requested delay.
+     */
     class mh_axi_driver_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_driver#(.ITEM_TYPE(mh_axi_item_drv_w));
         typedef virtual mh_axi_w_intf #(
             .DATA_WIDTH(DATA_WIDTH)

@@ -4,8 +4,11 @@ interface mh_axi_aw_intf #(
 ) (
   input logic aclk
 );
+  // AW is the write-address channel: it carries burst metadata before write data arrives.
   logic aresetn;
 
+  // awid identifies the write transaction; awaddr/awlen/awsize/awburst describe
+  // its address burst, and awvalid/awready implement the address handshake.
   logic [ID_WIDTH-1:0]   awid;
   logic [ADDR_WIDTH-1:0] awaddr;
   logic [7:0]            awlen;

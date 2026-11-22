@@ -1,6 +1,11 @@
 `ifndef MH_AXI_DRIVER_AW_SV
     `define MH_AXI_DRIVER_AW_SV
 
+    /*
+     * AW driver presents the item's address, ID, length, size, and burst
+     * while asserting AWVALID. It waits for AWREADY at a clock edge before
+     * withdrawing the request, completing the address-channel handshake.
+     */
     class mh_axi_driver_aw#(int unsigned ADDR_WIDTH = 32 , int unsigned ID_WIDTH = 4) extends mh_axi_driver#(.ITEM_TYPE(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH)));
         typedef virtual mh_axi_aw_intf #(
             .ADDR_WIDTH(ADDR_WIDTH),

@@ -1,6 +1,12 @@
 `ifndef MH_AXI_DRIVER_B_SV
     `define MH_AXI_DRIVER_B_SV
 
+    /*
+     * B driver models response-channel readiness. It samples BVALID while
+     * applying the configured default READY behavior, may insert a READY
+     * gap, then asserts BREADY to accept the response on a BVALID/BREADY
+     * clock edge; the monitor records BID and BRESP for analysis subscribers.
+     */
     class mh_axi_driver_b#(int unsigned ID_WIDTH = 4) extends mh_axi_driver#(.ITEM_TYPE(mh_axi_item_drv_b));
         typedef virtual mh_axi_b_intf #(
             .ID_WIDTH(ID_WIDTH)

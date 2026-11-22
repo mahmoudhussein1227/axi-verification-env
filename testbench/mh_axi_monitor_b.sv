@@ -1,6 +1,11 @@
 `ifndef MH_AXI_MONITOR_B_sV
     `define MH_AXI_MONITOR_B_sV
 
+    /*
+     * B monitor waits for the response handshake (BVALID and BREADY), then
+     * records BID/BRESP and publishes the item through output_port to
+     * connected analysis consumers such as the scoreboard.
+     */
     class mh_axi_monitor_b#(int unsigned ID_WIDTH = 4) extends mh_axi_monitor#(mh_axi_item_mon_b);
         typedef virtual mh_axi_b_intf #(
             .ID_WIDTH(ID_WIDTH)
@@ -30,8 +35,8 @@
 
            item.b_resp = response_e'(vif.bresp);
            item.tr_id = vif.bid;
-           output_port.write(item);
            `uvm_info("B_MONITOR", $sformatf("%0s", item.convert2string()), UVM_LOW)
+           output_port.write(item);         
            @(posedge vif.aclk);
         endtask 
 

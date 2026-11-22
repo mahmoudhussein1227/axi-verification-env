@@ -1,6 +1,8 @@
 `ifndef  MH_AXI_COVERAGE_AW_SV
     `define MH_AXI_COVERAGE_AW_SV
 
+    /* Write-address coverage mirrors the AR dimensions, recording the burst
+     * type, supported byte size, transfer length, and memory-range address bins. */
     class mh_axi_coverage_aw#(int unsigned ADDR_WIDTH = 32 , int unsigned ID_WIDTH = 4) extends mh_axi_coverage#(.ITEM_TYPE(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH)));
         int unsigned mem_depth;
         

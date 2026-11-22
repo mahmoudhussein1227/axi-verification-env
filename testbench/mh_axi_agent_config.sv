@@ -1,6 +1,12 @@
 `ifndef MH_AXI_AGENT_CONFIG_SV
     `define MH_AXI_AGENT_CONFIG_SV
     
+    /*
+     * Common per-agent policy: is_active determines whether build_phase
+     * creates stimulus components, and has_coverage controls coverage
+     * construction/connection. Channel configs extend this with a virtual
+     * interface that agents provide during connect_phase.
+     */
     class mh_axi_agent_config extends uvm_component;
         protected uvm_active_passive_enum is_active;
         protected bit has_coverage;

@@ -1,6 +1,12 @@
 `ifndef MH_AXI_AGENT_AW_SV
     `define MH_AXI_AGENT_AW_SV
 
+    /*
+     * The AW agent selects address-write transaction types and their
+     * channel-specific sequencer, driver, monitor, and config. In
+     * connect_phase it retrieves the AW virtual interface and installs it
+     * in the config shared with those components.
+     */
     class mh_axi_agent_aw#(int unsigned ADDR_WIDTH = 32, int unsigned ID_WIDTH = 4)extends mh_axi_agent#(.ITEM_DRV(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH)) , .ITEM_MON(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH)));
         typedef virtual mh_axi_aw_intf #(
             .ADDR_WIDTH(ADDR_WIDTH),

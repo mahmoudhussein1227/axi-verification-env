@@ -1,6 +1,8 @@
 `ifndef MH_AXI_ITEM_BASE_W_SV
     `define MH_AXI_ITEM_BASE_W_SV
 
+    // Write-data transaction: data is a byte queue for the burst,
+    // lanes records enabled byte lanes, and wlast marks the final beat.
     class mh_axi_item_base_w extends mh_axi_item_base;
         // list of bytes data
         rand logic[7:0]data[$];

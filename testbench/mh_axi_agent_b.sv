@@ -1,6 +1,12 @@
 `ifndef MH_AXI_AGENT_B_SV
     `define MH_AXI_AGENT_B_SV
 
+    /*
+     * The B agent assembles components for write responses: its driver
+     * controls BREADY, while its monitor reports accepted BID/BRESP
+     * responses. connect_phase retrieves the B virtual interface and makes
+     * it available through the channel config.
+     */
     class mh_axi_agent_b#(int unsigned ID_WIDTH = 4) extends mh_axi_agent#(.ITEM_DRV(mh_axi_item_drv_b) , .ITEM_MON(mh_axi_item_mon_b));
         // vif type 
         typedef virtual mh_axi_b_intf #(

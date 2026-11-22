@@ -1,6 +1,12 @@
 `ifndef MH_AXI_MONITOR_SV
     `define MH_AXI_MONITOR_SV
 
+    /*
+     * Shared monitor loop: run_phase repeatedly creates an item and calls
+     * collect_transaction(). Channel monitors sample bus handshakes and
+     * publish completed observations on output_port for analysis consumers
+     * such as scoreboards, models, and coverage.
+     */
     class mh_axi_monitor#(type ITEM_TYPE = mh_axi_item_base) extends uvm_monitor;
         mh_axi_agent_config agent_config;
         process process_collect_transacitons;

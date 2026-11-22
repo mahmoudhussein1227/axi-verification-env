@@ -1,6 +1,12 @@
 `ifndef MH_AXI_DRIVER_SV
     `define MH_AXI_DRIVER_SV
 
+    /*
+     * Shared driver loop: run_phase repeatedly requests an item from the
+     * sequencer, dispatches it to drive_transaction(), then calls item_done.
+     * Channel drivers implement the task and perform their bus handshakes
+     * through the virtual interface obtained from agent_config.
+     */
     class mh_axi_driver#(type ITEM_TYPE = mh_axi_item_base) extends uvm_driver#(.REQ(ITEM_TYPE));
         // drive_transactions process handle
         process process_drive_transactions;

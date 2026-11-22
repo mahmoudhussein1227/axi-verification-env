@@ -1,6 +1,11 @@
 `ifndef MH_AXI_AGENT_CONFIG_AW_SV
     `define MH_AXI_AGENT_CONFIG_AW_SV
 
+    /*
+     * AW config shares the address-write virtual interface with its driver
+     * and monitor. The agent installs it in connect_phase, and
+     * start_of_simulation_phase verifies that it was supplied.
+     */
     class mh_axi_agent_config_aw#(int unsigned ADDR_WIDTH = 32, int unsigned ID_WIDTH = 4) extends mh_axi_agent_config;
         typedef virtual mh_axi_aw_intf #(
             .ADDR_WIDTH(ADDR_WIDTH),

@@ -1,6 +1,7 @@
 `ifndef MH_AXI_ITEM_MON_B_SV
     `define MH_AXI_ITEM_MON_B_SV
 
+    // Monitor record for an observed B beat: associates the slave response with tr_id.
     class mh_axi_item_mon_b extends mh_axi_item_base_b;
         response_e b_resp;
         int unsigned tr_id;

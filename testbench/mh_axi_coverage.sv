@@ -2,6 +2,11 @@
     `define MH_AXI_COVERAGE_SV
 
     `uvm_analysis_imp_decl(_in) 
+    /*
+     * Common analysis subscriber for channel coverage. Concrete channel
+     * classes define sampling rules; this base callback deliberately fails
+     * if one is omitted so missing coverage wiring is visible immediately.
+     */
     class mh_axi_coverage#(type ITEM_TYPE = mh_axi_item_base) extends uvm_component;
         uvm_analysis_imp_in#(ITEM_TYPE, mh_axi_coverage#(ITEM_TYPE)) port_in;
 

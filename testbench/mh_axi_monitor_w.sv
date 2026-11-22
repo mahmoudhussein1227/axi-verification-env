@@ -3,6 +3,13 @@
 
     `uvm_analysis_imp_decl(_in_beat_size_mw)
 
+    /*
+     * W monitor consumes beat-size metadata from its analysis input (sent
+     * from the AW path), then captures WSTRB, the active-size bytes of WDATA,
+     * and WLAST on each WVALID/WREADY handshake. It publishes each observed
+     * beat to downstream analysis subscribers and refreshes metadata per
+     * write burst.
+     */
     class mh_axi_monitor_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_monitor#(.ITEM_TYPE(mh_axi_item_mon_w));
         typedef virtual mh_axi_w_intf #(
             .DATA_WIDTH(DATA_WIDTH)
@@ -31,6 +38,7 @@
 
         virtual task collect_transaction(mh_axi_item_mon_w item);
             mh_axi_agent_config_w#(DATA_WIDTH) child;
+            int unsigned expected_bytes;
 
             if (!$cast(child, agent_config)) begin
                 `uvm_fatal("W_CONFIG", "W-channel agent configuration has the wrong type")
@@ -44,6 +52,7 @@
                 end
                 beat_size_valid = 1'b1;
             end
+            expected_bytes = 1 << active_beat_size;
 
             forever begin
                 @(posedge vif.aclk);
@@ -55,10 +64,10 @@
                 end
             end
 
-            for (int i = 0; i < (1 << active_beat_size); i++) begin
-                item.data.push_back(vif.wdata[(i*8) +: 8]);
-            end
             item.lanes = vif.wstrb;
+            for (int byte_index = 0; byte_index < expected_bytes; byte_index++) begin
+                item.data.push_back(vif.wdata[(byte_index*8) +: 8]);
+            end
             item.wlast = vif.wlast;
             output_port.write(item);
             `uvm_info("W_MONITOR", $sformatf("%0s", item.convert2string()), UVM_LOW)

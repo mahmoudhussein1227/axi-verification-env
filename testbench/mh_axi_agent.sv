@@ -1,6 +1,13 @@
 `ifndef MH_AXI_AGENT_SV
     `define MH_AXI_AGENT_SV
 
+    /*
+     * The channel-independent agent assembles the sequencer, driver, monitor,
+     * and optional coverage collector. build_phase creates only the
+     * sequencer/driver for an active agent; connect_phase links sequencer
+     * items to the driver and monitor analysis transactions to coverage.
+     * Channel agents specialize these components and provide their config.
+     */
     class mh_axi_agent#(type ITEM_DRV = mh_axi_item_base , type ITEM_MON  = mh_axi_item_base ) extends uvm_agent;
         // agent_config handle
         mh_axi_agent_config agent_config;

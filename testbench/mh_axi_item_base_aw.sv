@@ -1,6 +1,7 @@
 `ifndef MH_AXI_ITEM_BASE_AW_SV
     `define MH_AXI_ITEM_BASE_AW_SV
 
+    // Write-address transaction: describes the ID and burst accepted on the AW channel.
     class mh_axi_item_base_aw#(int unsigned ADDR_WIDTH = 32 , int unsigned ID_WIDTH = 4) extends mh_axi_item_base;
         // aw channel transaction items
         // starting addr
@@ -19,6 +20,7 @@
             // The W-channel sequence receives no address, so use the low byte lanes.
             st_addr[1:0] == 2'b00;
             beat_size inside {[0:2]};
+            burst_type == WRAP -> tr_len inside{1,3,7,15};
         }
 
         `uvm_object_param_utils(mh_axi_item_base_aw#(ADDR_WIDTH , ID_WIDTH))

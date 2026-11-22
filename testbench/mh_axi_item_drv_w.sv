@@ -1,10 +1,12 @@
 `ifndef MH_AXI_ITEM_DRV_W_SV
     `define MH_AXI_ITEM_DRV_W_SV
 
+    // Driver-side W transaction: pre/post delays vary timing around data beat handshakes.
     class mh_axi_item_drv_w extends mh_axi_item_base_w;
         rand int unsigned pre_drv_delay;
         rand int unsigned pos_drv_delay;
 
+        // Limit scheduling stalls around each write beat to a small fixed range.
         constraint drive_delay_c {
             pre_drv_delay inside {[0:5]};
             pos_drv_delay inside {[0:5]};

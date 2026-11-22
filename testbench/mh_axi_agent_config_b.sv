@@ -1,6 +1,11 @@
 `ifndef MH_AXI_AGENT_CONFIG_B_SV
     `define MH_AXI_AGENT_CONFIG_B_SV
 
+    /*
+     * B config transports the width-matched response-channel virtual
+     * interface from the agent to its driver and monitor. Its simulation
+     * phase check catches missing channel wiring before run-time traffic.
+     */
     class mh_axi_agent_config_b#(int unsigned ID_WIDTH = 4)extends mh_axi_agent_config;
         // vif type 
         typedef virtual mh_axi_b_intf #(
