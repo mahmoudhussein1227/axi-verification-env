@@ -43,6 +43,14 @@
             vif.bready <= 0;
         endtask
 
+        virtual function void init_vif();
+            mh_axi_agent_config_b#(ID_WIDTH)child;
+            if($cast(child , agent_config))begin
+                vif = child.get_vif();
+            end
+            vif.bready <= 0;
+        endfunction
+
     endclass
 
 `endif

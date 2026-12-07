@@ -7,7 +7,7 @@
      * publish completed observations on output_port for analysis consumers
      * such as scoreboards, models, and coverage.
      */
-    class mh_axi_monitor#(type ITEM_TYPE = mh_axi_item_base) extends uvm_monitor;
+    class mh_axi_monitor#(type ITEM_TYPE = mh_axi_item_base) extends uvm_monitor implements mh_axi_reset_handler;
         mh_axi_agent_config agent_config;
         process process_collect_transacitons;
 
@@ -41,9 +41,17 @@
         virtual task run_phase(uvm_phase phase);
             super.run_phase(phase);
             forever begin
+                agent_config.wait_reset_end();
                 collect_transactions();
             end
         endtask
+
+        virtual function void handle_reset(uvm_phase phase);
+            if(process_collect_transacitons != null)begin
+                process_collect_transacitons.kill();
+                process_collect_transacitons = null;
+            end
+        endfunction
 
     endclass
 

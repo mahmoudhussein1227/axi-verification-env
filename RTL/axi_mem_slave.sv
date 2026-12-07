@@ -16,6 +16,7 @@
 //
 // This file contains deliberate bugs. Find them with your UVM environment.
 //------------------------------------------------------------------------------
+
 module axi_mem_slave #(
   parameter int ADDR_WIDTH = 32,
   parameter int DATA_WIDTH = 32,
@@ -100,6 +101,9 @@ module axi_mem_slave #(
     end
   endfunction
 
+  //----------------------------------------------------------------------------
+  // Whole-burst range check: returns 1 if any beat falls outside the memory
+  //----------------------------------------------------------------------------
   function automatic logic burst_oor(
     input [ADDR_WIDTH-1:0] addr,
     input [7:0]            len,
@@ -214,11 +218,9 @@ module axi_mem_slave #(
   logic [1:0]            ar_burst_r;
   logic [7:0]            r_beat;
   logic                  r_err;
-  logic [3:0]            r_stall;
 
-  wire [3:0] ar_len_p1 = ar_len_r[3:0] + 4'd1;
   wire [ADDR_WIDTH-1:0] r_wmask =
-      (ADDR_WIDTH'(ar_len_p1) << ar_size_r) - ADDR_WIDTH'(1);
+      ((ADDR_WIDTH'(ar_len_r) + ADDR_WIDTH'(1)) << ar_size_r) - ADDR_WIDTH'(1);
 
   wire [ADDR_WIDTH-1:0] r_widx = ar_addr_r >> WORD_LSB;
 
@@ -227,7 +229,7 @@ module axi_mem_slave #(
   assign rid     = ar_id_r;
   assign rdata   = (r_err || (r_widx >= MEM_DEPTH)) ? '0 : mem[r_widx];
   assign rresp   = r_err ? 2'b11 : 2'b00;
-  assign rlast   = (rstate == R_DATA) && (r_beat == ar_len_r) && (ar_len_r != 8'd0);
+  assign rlast   = (rstate == R_DATA) && (r_beat == ar_len_r);
 
   always_ff @(posedge aclk or negedge aresetn) begin
     if (!aresetn) begin
@@ -239,7 +241,6 @@ module axi_mem_slave #(
       ar_burst_r <= '0;
       r_beat     <= '0;
       r_err      <= 1'b0;
-      r_stall    <= '0;
     end else begin
       case (rstate)
         R_IDLE: begin
@@ -251,19 +252,14 @@ module axi_mem_slave #(
             ar_burst_r <= arburst;
             r_beat     <= '0;
             r_err      <= burst_oor(araddr, arlen, arsize, arburst);
-            r_stall    <= '0;
             rstate     <= R_DATA;
           end
         end
 
         R_DATA: begin
-          if (!rready) r_stall <= r_stall + 4'd1;
-          else         r_stall <= '0;
-
-          if (rready || (r_stall == 4'd15)) begin
+          if (rready) begin
             ar_addr_r <= next_addr(ar_addr_r, ar_size_r, ar_burst_r, r_wmask);
             r_beat    <= r_beat + 8'd1;
-            r_stall   <= '0;
             if (r_beat == ar_len_r) rstate <= R_IDLE;
           end
         end

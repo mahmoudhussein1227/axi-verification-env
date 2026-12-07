@@ -18,6 +18,7 @@
             `uvm_do_with(item , {
                 busy_pos < p_sequencer.get_tr_len_r();
                 (busy_pos + busy_period) < p_sequencer.get_tr_len_r();
+                busy_period < p_sequencer.get_tr_len_r();
             });
            
         endtask

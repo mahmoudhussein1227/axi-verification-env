@@ -15,7 +15,7 @@
                 st_addr == 4 * (mem_depth - 1);
                 tr_len == 1;
                 beat_size == 2;
-                burst_type inside {INCR, WRAP};
+                burst_type  ==INCR;
             })
         endtask
     endclass

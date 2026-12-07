@@ -322,12 +322,6 @@
             logic [DATA_WIDTH-1:0] expected_word;
             int unsigned bytes_per_word;
 
-            if (item.busy) begin
-                // Back-pressured observations are not transfers and must not advance
-                // the expected beat index or consume the queued AR request.
-                return;
-            end
-
             if (!ar_fifo.try_peek(ar_item)) begin
                 `uvm_error("MODEL", $sformatf(
                     "Received R beat for ID %0d without a queued AR transaction",
@@ -357,21 +351,24 @@
                 $sformatf("expected_rd_data_%0d", read_beat_index));
             expected_beat.tr_id = ar_item.tr_id;
             expected_beat.rd_resp = pending_ar_response;
-            expected_beat.busy = 0;
+            expected_beat.rlast = (read_beat_index == int'(ar_item.tr_len));
+            expected_beat.busy = item.busy;
             for (int unsigned byte_index = 0;
                  byte_index < bytes_per_word;
                  byte_index++) begin
                 expected_beat.data.push_back(
                     expected_word[byte_index * 8 +: 8]);
             end
-
-            expected_rd_resp_port.write(pending_ar_response);
             expected_rd_data_port.write(expected_beat);
 
-            // The ARLEN count, rather than RLAST, delimits this monitor-level stream;
-            // pop the address only after emitting the final expected beat.
+            if (item.busy) begin
+                return;
+            end
+            expected_rd_resp_port.write(pending_ar_response);
+
+            // Retire the AR from the expected beat count, so a DUT RLAST error
+            // cannot desynchronize the model's address tracking.
             if (read_beat_index == int'(ar_item.tr_len)) begin
-                // R monitor items do not carry RLAST, so infer the final beat from ARLEN.
                 if (!ar_fifo.try_get(completed_ar)) begin
                     `uvm_error("MODEL", "Final R beat arrived but the AR FIFO was empty")
                 end

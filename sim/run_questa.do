@@ -73,6 +73,7 @@ vlog -work work -sv +cover \
     [file join $TB_DIR mh_axi_w_intf.sv] \
     [file join $TB_DIR mh_axi_b_intf.sv] \
     [file join $TB_DIR mh_axi_ar_intf.sv] \
+    [file join $TB_DIR mh_axi_gen_intf.sv] \
     [file join $TB_DIR mh_axi_r_intf.sv]
 
 # ---------- Compile Testbench (SystemVerilog + UVM) ----------

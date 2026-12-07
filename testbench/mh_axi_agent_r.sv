@@ -26,7 +26,7 @@
             mh_axi_sequencer_base#(mh_axi_item_drv_r)::type_id::set_inst_override(mh_axi_sequencer_r#(DATA_WIDTH, ID_WIDTH)::get_type() , "sequencer" , this);
             mh_axi_driver#(mh_axi_item_drv_r)::type_id::set_inst_override(mh_axi_driver_r#(DATA_WIDTH , ID_WIDTH)::get_type() , "driver" , this);
             mh_axi_monitor#(mh_axi_item_mon_r)::type_id::set_inst_override(mh_axi_monitor_r#(DATA_WIDTH , ID_WIDTH)::get_type() , "monitor" , this);
-            mh_axi_coverage#(mh_axi_item_mon_r)::type_id::set_inst_override(mh_axi_coverage_r::get_type() , "coverage" , this);
+            mh_axi_coverage#(mh_axi_item_mon_r)::type_id::set_inst_override(mh_axi_coverage_r#(DATA_WIDTH, ID_WIDTH)::get_type() , "coverage" , this);
             
         endfunction
 

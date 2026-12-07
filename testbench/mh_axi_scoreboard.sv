@@ -90,14 +90,15 @@
         endfunction
 
         virtual function void write_observed_r_resp_sb(mh_axi_item_mon_r item);
+            observed_rd_data.push_back(item);
+            compare_rd_data();
+
             // Ignore busy beats (rvalid=1 but rready=0) – they are back-pressure,
-            // not a completed transfer.
+            // not a completed response/data transfer.
             if (item.busy) return;
 
             observed_rd_responses.push_back(item.rd_resp);
-            observed_rd_data.push_back(item);
             compare_rd_responses();
-            compare_rd_data();
         endfunction
 
         virtual function void compare_rd_data();
@@ -114,15 +115,22 @@
                         "Read ID mismatch: expected %0d, observed %0d",
                         expected.tr_id, observed.tr_id))
                 end
-                if (expected.data != observed.data) begin
+                if (expected.rlast != observed.rlast) begin
                     `uvm_error("SCOREBOARD", $sformatf(
-                        "Read data mismatch for ID %0d: expected %p, observed %p",
-                        observed.tr_id, expected.data, observed.data))
+                        "RLAST mismatch for ID %0d: expected %0b, observed %0b",
+                        observed.tr_id, expected.rlast, observed.rlast))
                 end
-                else begin
-                    `uvm_info("SCOREBOARD", $sformatf(
-                        "Read data matched for ID %0d: %p",
-                        observed.tr_id, observed.data), UVM_LOW)
+                if (!observed.busy) begin
+                    if (expected.data != observed.data) begin
+                        `uvm_error("SCOREBOARD", $sformatf(
+                            "Read data mismatch for ID %0d: expected %p, observed %p",
+                            observed.tr_id, expected.data, observed.data))
+                    end
+                    else begin
+                        `uvm_info("SCOREBOARD", $sformatf(
+                            "Read data matched for ID %0d: %p",
+                            observed.tr_id, observed.data), UVM_LOW)
+                    end
                 end
             end
         endfunction

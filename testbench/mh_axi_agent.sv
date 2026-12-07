@@ -8,7 +8,7 @@
      * items to the driver and monitor analysis transactions to coverage.
      * Channel agents specialize these components and provide their config.
      */
-    class mh_axi_agent#(type ITEM_DRV = mh_axi_item_base , type ITEM_MON  = mh_axi_item_base ) extends uvm_agent;
+    class mh_axi_agent#(type ITEM_DRV = mh_axi_item_base , type ITEM_MON  = mh_axi_item_base ) extends uvm_agent implements mh_axi_reset_handler;
         // agent_config handle
         mh_axi_agent_config agent_config;
         // sequencer handle
@@ -52,8 +52,28 @@
 
             if(agent_config.get_has_coverage())begin
                 monitor.output_port.connect(coverage.port_in);
+                coverage.agent_config = agent_config;
             end
         endfunction
+
+        virtual function void handle_reset(uvm_phase phase);
+            uvm_component children[$];
+            mh_axi_reset_handler reset_handler;
+            get_children(children);
+            foreach (children[i]) begin
+                if($cast(reset_handler, children[i]))begin
+                    reset_handler.handle_reset(phase);
+                end
+            end
+        endfunction 
+
+        virtual task run_phase(uvm_phase phase);
+            forever begin
+                agent_config.wait_reset_start();
+                handle_reset(phase);
+                agent_config.wait_reset_end();
+            end
+        endtask
 
        
     endclass

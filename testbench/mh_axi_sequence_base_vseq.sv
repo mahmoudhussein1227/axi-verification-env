@@ -42,7 +42,8 @@
                             $sformatf("sequence_aw_%0d", burst_index));
                         sequence_aw.mem_depth = MEM_DEPTH;
                         sequence_aw.start(p_sequencer.aw_sequencer);
-
+                    end
+                    begin
                         sequence_w = mh_axi_sequence_base_w#(DATA_WIDTH)::type_id::create(
                             $sformatf("sequence_w_%0d", burst_index));
                         sequence_w.start(p_sequencer.w_sequencer);

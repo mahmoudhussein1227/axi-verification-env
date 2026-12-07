@@ -48,6 +48,19 @@
             vif.arburst <= 0;
         endtask
 
+        virtual function void init_vif();
+            mh_axi_agent_config_ar#(ADDR_WIDTH , ID_WIDTH)child;
+            if($cast(child , agent_config))begin
+                vif = child.get_vif();
+            end
+            vif.arvalid <= 0;
+            vif.arid    <= 0;
+            vif.araddr  <= 0;
+            vif.arlen   <= 0;
+            vif.arsize  <= 0;
+            vif.arburst <= 0;
+        endfunction
+
     endclass
 
 `endif

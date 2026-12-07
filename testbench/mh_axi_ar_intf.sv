@@ -17,4 +17,14 @@ interface mh_axi_ar_intf #(
   logic                  arvalid;
   logic                  arready;
 
+  ar_valid_hold: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    arvalid && !arready |=> arvalid
+  ) else $error("ARVALID dropped before ARREADY");
+
+  ar_payload_stable: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    arvalid && !arready |=> $stable({arid, araddr, arlen, arsize, arburst})
+  ) else $error("AR payload changed before the handshake");
+
 endinterface

@@ -53,6 +53,19 @@
             vif.wlast  <= 1'b0;
             repeat (item.pos_drv_delay) @(posedge vif.aclk);
         endtask
+
+        virtual function void init_vif();
+        mh_axi_agent_config_w#(DATA_WIDTH) child;
+         if (!$cast(child, agent_config)) begin
+                `uvm_fatal("W_CONFIG", "W-channel agent configuration has the wrong type")
+            end
+            vif = child.get_vif();
+
+            vif.wvalid <= 1'b0;
+            vif.wdata  <= '0;
+            vif.wstrb  <= '0;
+            vif.wlast  <= 1'b0;
+        endfunction
     endclass
 
 `endif

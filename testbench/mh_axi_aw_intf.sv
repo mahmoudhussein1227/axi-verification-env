@@ -17,4 +17,14 @@ interface mh_axi_aw_intf #(
   logic                  awvalid;
   logic                  awready;
 
+  aw_valid_hold: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    awvalid && !awready |=> awvalid
+  ) else $error("AWVALID dropped before AWREADY");
+
+  aw_payload_stable: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    awvalid && !awready |=> $stable({awid, awaddr, awlen, awsize, awburst})
+  ) else $error("AW payload changed before the handshake");
+
 endinterface

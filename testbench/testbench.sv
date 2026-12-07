@@ -50,6 +50,9 @@ module testbench;
     .ID_WIDTH(ID_WIDTH)
   ) r_vif_t;
 
+  typedef virtual mh_axi_gen_intf g_vif_t;
+
+
   logic aclk = 1'b0;
   logic aresetn;
 
@@ -76,11 +79,14 @@ module testbench;
     .ID_WIDTH(ID_WIDTH)
   ) r_if(.aclk(aclk));
 
-  assign aw_if.aresetn = aresetn;
-  assign w_if.aresetn  = aw_if.aresetn;
-  assign b_if.aresetn  = aw_if.aresetn;
-  assign ar_if.aresetn = aw_if.aresetn;
-  assign r_if.aresetn  = aw_if.aresetn;
+  mh_axi_gen_intf gen_if(.aclk(aclk));
+
+  assign w_if.aresetn  = aresetn;
+  assign aw_if.aresetn   = w_if.aresetn;
+  assign b_if.aresetn   = w_if.aresetn;
+  assign ar_if.aresetn  = w_if.aresetn;
+  assign r_if.aresetn   = w_if.aresetn;
+  assign gen_if.aresetn = w_if.aresetn;
 
   // A single shared clock and reset keep all five channel interfaces synchronous.
   always #5 aclk = ~aclk;
@@ -145,6 +151,7 @@ module testbench;
     uvm_resource_db#(b_vif_t)::set("ANY::*", "vif", b_if);
     uvm_resource_db#(ar_vif_t)::set("ANY::*", "vif", ar_if);
     uvm_resource_db#(r_vif_t)::set("ANY::*", "vif", r_if);
+    uvm_resource_db#(g_vif_t)::set("ANY::*", "vif", gen_if);
 
     uvm_resource_db#(int unsigned)::set("ANY::*", "mem_depth", MEM_DEPTH);
     uvm_resource_db#(int unsigned)::set("ANY::*", "mem_width", DATA_WIDTH);

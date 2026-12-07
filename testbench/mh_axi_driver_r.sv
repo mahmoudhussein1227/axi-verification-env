@@ -28,7 +28,7 @@
             if(vif.rvalid !== 1)begin
                 @(posedge vif.rvalid);
             end
-            @(posedge vif.aclk);
+            //@(posedge vif.aclk);
             if (vif.rlast === 1) begin
                 @(posedge vif.aclk);
             end
@@ -55,6 +55,13 @@
             
         endtask
 
+        virtual function void init_vif();
+            mh_axi_agent_config_r#(DATA_WIDTH , ID_WIDTH)child;
+            if($cast(child , agent_config))begin
+                vif = child.get_vif();
+            end
+            vif.rready <= 1;
+        endfunction
 
 
     endclass

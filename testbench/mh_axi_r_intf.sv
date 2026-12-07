@@ -16,4 +16,14 @@ interface mh_axi_r_intf #(
   logic                  rvalid;
   logic                  rready;
 
+  r_valid_hold: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    rvalid && !rready |=> rvalid
+  ) else $error("RVALID dropped before RREADY");
+
+  r_payload_stable: assert property (
+    @(posedge aclk) disable iff (!aresetn)
+    rvalid && !rready |=> $stable({rid, rdata, rresp, rlast})
+  ) else $error("R payload changed before the handshake");
+
 endinterface

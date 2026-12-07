@@ -7,7 +7,7 @@
      * Channel drivers implement the task and perform their bus handshakes
      * through the virtual interface obtained from agent_config.
      */
-    class mh_axi_driver#(type ITEM_TYPE = mh_axi_item_base) extends uvm_driver#(.REQ(ITEM_TYPE));
+    class mh_axi_driver#(type ITEM_TYPE = mh_axi_item_base) extends uvm_driver#(.REQ(ITEM_TYPE)) implements mh_axi_reset_handler;
         // drive_transactions process handle
         process process_drive_transactions;
         // agent_config hande
@@ -42,9 +42,24 @@
         virtual task run_phase(uvm_phase phase);
             super.run_phase(phase);
             forever begin
+                agent_config.wait_reset_end();
                 drive_transactions();    
             end      
         endtask
+
+        // init function
+        virtual function void init_vif();
+            `uvm_fatal("ALG_ISSUE" , "this function must be implemented by each ch driver class")
+        endfunction
+
+        virtual function void handle_reset(uvm_phase phase);
+            if(process_drive_transactions != null)begin
+                process_drive_transactions.kill();
+                process_drive_transactions = null;
+                init_vif();
+            end
+
+        endfunction
 
     endclass
 

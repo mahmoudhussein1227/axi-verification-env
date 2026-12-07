@@ -49,6 +49,19 @@
             vif.awburst <= 0;
         endtask
 
+
+        virtual function void init_vif();
+            mh_axi_agent_config_aw#(ADDR_WIDTH , ID_WIDTH)child;
+            if($cast(child , agent_config))begin
+                vif = child.get_vif();
+            end
+            vif.awvalid <= 0;
+            vif.awid    <= 0;
+            vif.awaddr  <= 0;
+            vif.awlen   <= 0;
+            vif.awsize  <= 0;
+            vif.awburst <= 0;
+        endfunction
     endclass
 
 `endif

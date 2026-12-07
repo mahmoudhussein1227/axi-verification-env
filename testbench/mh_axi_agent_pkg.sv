@@ -14,6 +14,9 @@
         // types file
         `include "mh_axi_types.sv"
 
+        // reset handler 
+        `include "mh_axi_reset_handler.sv"
+
         // sequence_items
         `include "mh_axi_item_base.sv"
 
@@ -91,6 +94,9 @@
         `include "mh_axi_sequence_base_r.sv"
         `include "mh_axi_sequence_base_vseq.sv"
         `include "mh_axi_sequence_rd_data.sv"
+        `include "mh_axi_sequence_single_beat.sv"
+        `include "mh_axi_sequence_wrap_aw.sv"
+        `include "mh_axi_sequence_wrap_ar.sv"
 
         // error injection sequences
         `include "mh_axi_sequence_inject_err_aw.sv"

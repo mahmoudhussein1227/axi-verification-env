@@ -3,8 +3,12 @@
 
     /* Observe write strobe masks and inter-beat spacing. A second covergroup
      * classifies active data bytes as all ones, all zeros, or mixed/other. */
-    class mh_axi_coverage_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_coverage#(.ITEM_TYPE(mh_axi_item_mon_w));
-
+    class mh_axi_coverage_w#(int unsigned DATA_WIDTH = 32) extends mh_axi_coverage#(.ITEM_TYPE(mh_axi_item_mon_w))implements mh_axi_reset_handler;
+        typedef virtual mh_axi_w_intf #(
+            .DATA_WIDTH(DATA_WIDTH)
+        ) w_vif_t;
+        // vif handel
+        w_vif_t vif;
         covergroup cover_item with function sample(mh_axi_item_mon_w item);
             option.per_instance = 1; 
             lanes : coverpoint item.lanes {
@@ -31,6 +35,7 @@
             super.new(name , parent);
             cover_item = new();
             cover_data = new();
+            //cover_reset = new();
 
         endfunction
 
@@ -71,6 +76,18 @@
             // sample the item
             cover_item.sample(item);
 
+        endfunction
+
+        virtual function void handle_reset(uvm_phase phase);
+            bit valid;
+            mh_axi_agent_config_w#(DATA_WIDTH) child;
+            if(!$cast(child, agent_config))begin
+                `uvm_fatal("W_CONFIG" , "W-channel agent configuration has the wrong type")
+            end
+            vif = child.get_vif();
+            valid = vif.wvalid;
+            `uvm_info("DEBUG" , $sformatf("the wvalid signal is %0b upon the reset" , valid) , UVM_LOW)
+            cover_reset.sample(valid);
         endfunction
     endclass
 

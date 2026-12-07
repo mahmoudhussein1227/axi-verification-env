@@ -18,6 +18,8 @@
         `include "mh_axi_test_aw_err.sv"
         `include "mh_axi_test_ar_err.sv"
         `include "mh_axi_test_rd_data.sv"
+        `include "mh_axi_test_single_beat.sv"
+        `include "mh_axi_test_wrap.sv"
 
     endpackage
 
