@@ -8,11 +8,12 @@ DUT is already correct.
 
 ## Verification challenge
 
-The DUT contains intentionally injected bugs, with the defects documented in
-the accompanying bug list. As a self-imposed challenge, I set out to identify
-the bugs independently and found all of the bugs included in that exercise.
-This records the result of that challenge; it does not mean the DUT has been
-fixed or that the environment proves the absence of other defects.
+The DUT contains intentionally injected bugs. The accompanying
+[bug answer key](documents/BUG_ANSWER_KEY.md) describes the defects and ways to
+expose them (spoilers). As a self-imposed challenge, I set out to identify the
+bugs independently and found all of the bugs included in that exercise. This
+records the result of that challenge; it does not mean the DUT has been fixed
+or that the environment proves the absence of other defects.
 
 ## Architecture
 
@@ -156,24 +157,24 @@ Select a test with the Questa Tcl variable `TEST_NAME` or the
 
 ## Running with Questa
 
-From the repository root in the Questa Tcl console:
+From the repository root, paste this complete command block into the Questa Tcl
+console to set the parameters, select a test and seed, and run the simulation:
 
 ```tcl
+set ADDR_WIDTH 32
+set DATA_WIDTH 32
+set ID_WIDTH 4
+set MEM_DEPTH 1024
+set TEST_NAME mh_axi_test_rd_data
+set SIM_SEED 12345
 do sim/run_questa.do
 ```
 
 The script compiles the DUT and interfaces, then the UVM testbench, creates the
 work library, runs the selected test with functional coverage, and writes a
-coverage database and text report under `sim/`. If `TEST_NAME` is not set, it
-uses `mh_axi_test_aw_err`. The default seed is `672603122`.
-
-To select another test or seed:
-
-```tcl
-set TEST_NAME mh_axi_test_rd_data
-set SIM_SEED 12345
-do sim/run_questa.do
-```
+coverage database and text report under `sim/`. If `TEST_NAME` is omitted, the
+script uses `mh_axi_test_aw_err`; if `SIM_SEED` is omitted, it uses
+`672603122`. The parameter values above are the project's default configuration.
 
 Optional Tcl variables `ADDR_WIDTH`, `DATA_WIDTH`, `ID_WIDTH`, and `MEM_DEPTH`
 can be set before the script to override the defaults. The script uses
