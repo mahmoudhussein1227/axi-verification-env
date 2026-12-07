@@ -8,6 +8,7 @@
 /sim/*.cr.mti
 /sim/coverage_report.txt
 /transcript
+/transcript_err
 /tr_db.log
 /vsim.wlf
 /vsim_stacktrace.vstf
